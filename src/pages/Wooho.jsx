@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
-import { Moon, Sun, Send, ArrowRight, Star, Users, GamepadIcon, Eye, ChevronDown, Sparkles, Mail, Phone, MapPin, Clock, Volume2, VolumeX } from 'lucide-react';
+import { Moon, Sun, Send, ArrowRight, Star, Users, GamepadIcon, Eye, ChevronDown, Sparkles, Mail, Phone, MapPin, Clock, Volume2, VolumeX, Menu, X, Instagram, Twitter, Youtube, Facebook, Headphones, Award, Shield, Zap } from 'lucide-react';
 import * as THREE from 'three';
 
 // Import font dari Google Fonts
@@ -109,17 +109,23 @@ const fontStyles = `
 `;
 
 const Logo = ({ darkMode, className = "h-16 w-auto" }) => (
-  <img 
-    src={darkMode ? "/src/assets/img/2.png" : "/src/assets/img/3.png"} 
-    alt="Wooho Live Logo" 
-    className={className}
-    onError={(e) => {
-      e.target.style.display = 'none';
-    }}
-  />
+  <div className="relative">
+    <img 
+      src={darkMode ? "/src/assets/img/2.png" : "/src/assets/img/3.png"} 
+      alt="Wooho Live Logo" 
+      className={className}
+      onError={(e) => {
+        e.target.style.display = 'none';
+        e.target.nextSibling.style.display = 'block';
+      }}
+    />
+    <div className={`hidden text-3xl font-bold cyber-text ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+      WOO<span className={darkMode ? 'text-neon-blue' : 'text-blue-600'}>HO</span>
+    </div>
+  </div>
 );
 
-// Enhanced Three.js Background Component
+// Responsive Three.js Background Component
 const ThreeBackground = ({ darkMode, isPlaying }) => {
   const mountRef = useRef(null);
   const sceneRef = useRef(null);
@@ -127,12 +133,6 @@ const ThreeBackground = ({ darkMode, isPlaying }) => {
   const cameraRef = useRef(null);
   const frameRef = useRef(null);
   const particlesRef = useRef(null);
-  const wireframesRef = useRef(null);
-  const torusRef = useRef(null);
-  const sphereRef = useRef(null);
-  const pyramidRef = useRef(null);
-  const ringsRef = useRef(null);
-  const particles2Ref = useRef(null);
 
   useEffect(() => {
     if (!mountRef.current || !darkMode) return;
@@ -145,23 +145,33 @@ const ThreeBackground = ({ darkMode, isPlaying }) => {
     camera.position.z = 30;
     cameraRef.current = camera;
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    const renderer = new THREE.WebGLRenderer({ 
+      alpha: true, 
+      antialias: true,
+      powerPreference: "high-performance"
+    });
+    
+    // Optimize for mobile
+    const pixelRatio = Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1 : 1.5);
+    renderer.setPixelRatio(pixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     mountRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // Create floating particles system 1
+    // Create simplified particles for mobile
     const createParticles = (count, size, colors) => {
       const geometry = new THREE.BufferGeometry();
       const positions = new Float32Array(count * 3);
       const particleColors = new Float32Array(count * 3);
 
-      for (let i = 0; i < count * 3; i += 3) {
-        positions[i] = (Math.random() - 0.5) * 200;
-        positions[i + 1] = (Math.random() - 0.5) * 200;
-        positions[i + 2] = (Math.random() - 0.5) * 200;
+      // Reduce particle count on mobile
+      const particleCount = window.innerWidth < 768 ? Math.floor(count * 0.5) : count;
+
+      for (let i = 0; i < particleCount * 3; i += 3) {
+        positions[i] = (Math.random() - 0.5) * (window.innerWidth < 768 ? 100 : 200);
+        positions[i + 1] = (Math.random() - 0.5) * (window.innerWidth < 768 ? 100 : 200);
+        positions[i + 2] = (Math.random() - 0.5) * (window.innerWidth < 768 ? 50 : 100);
 
         const color = colors[Math.floor(Math.random() * colors.length)];
         particleColors[i] = color.r;
@@ -173,165 +183,42 @@ const ThreeBackground = ({ darkMode, isPlaying }) => {
       geometry.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
 
       const material = new THREE.PointsMaterial({
-        size: size,
+        size: window.innerWidth < 768 ? size * 0.8 : size,
         vertexColors: true,
         transparent: true,
-        opacity: 0.8,
+        opacity: 0.6,
         blending: THREE.AdditiveBlending
       });
 
       return new THREE.Points(geometry, material);
     };
 
-    // Particle system 1 - Main particles
+    // Particle colors
     const neonColors = [
-      new THREE.Color(0x00ffff), // cyan
-      new THREE.Color(0xff0080), // pink
-      new THREE.Color(0x00ff80), // green
-      new THREE.Color(0x0080ff)  // blue
+      new THREE.Color(0x00ffff),
+      new THREE.Color(0xff0080),
+      new THREE.Color(0x00ff80),
+      new THREE.Color(0x0080ff)
     ];
 
-    const particles = createParticles(2000, 0.8, neonColors);
+    // Create particles (fewer on mobile)
+    const particles = createParticles(window.innerWidth < 768 ? 800 : 2000, 0.8, neonColors);
     scene.add(particles);
     particlesRef.current = particles;
 
-    // Particle system 2 - Small background particles
-    const smallParticles = createParticles(3000, 0.2, [
-      new THREE.Color(0xffffff),
-      new THREE.Color(0xcccccc)
-    ]);
-    scene.add(smallParticles);
-    particles2Ref.current = smallParticles;
-
-    // Create cyber wireframes
-    const wireframeGroup = new THREE.Group();
-    
-    // Create multiple wireframe shapes
-    for (let i = 0; i < 12; i++) {
-      let geometry;
-      const shapeType = Math.floor(Math.random() * 3);
-      
-      switch(shapeType) {
-        case 0:
-          geometry = new THREE.BoxGeometry(
-            Math.random() * 8 + 4,
-            Math.random() * 8 + 4,
-            Math.random() * 8 + 4
-          );
-          break;
-        case 1:
-          geometry = new THREE.OctahedronGeometry(Math.random() * 6 + 3);
-          break;
-        case 2:
-          geometry = new THREE.TetrahedronGeometry(Math.random() * 7 + 3);
-          break;
-      }
-      
-      const material = new THREE.MeshBasicMaterial({
-        color: neonColors[Math.floor(Math.random() * neonColors.length)],
+    // Create simple shapes only on desktop
+    if (window.innerWidth >= 768) {
+      const torusGeometry = new THREE.TorusGeometry(12, 3, 16, 100);
+      const torusMaterial = new THREE.MeshBasicMaterial({
+        color: 0x00ffff,
         wireframe: true,
         transparent: true,
-        opacity: 0.15
+        opacity: 0.3
       });
-      
-      const wireframe = new THREE.Mesh(geometry, material);
-      wireframe.position.set(
-        (Math.random() - 0.5) * 120,
-        (Math.random() - 0.5) * 120,
-        (Math.random() - 0.5) * 80
-      );
-      wireframe.rotation.set(
-        Math.random() * Math.PI,
-        Math.random() * Math.PI,
-        Math.random() * Math.PI
-      );
-      
-      wireframe.userData = {
-        speed: Math.random() * 0.02 + 0.01,
-        rotationSpeed: new THREE.Vector3(
-          Math.random() * 0.02 - 0.01,
-          Math.random() * 0.02 - 0.01,
-          Math.random() * 0.02 - 0.01
-        ),
-        floatSpeed: Math.random() * 0.02 + 0.01
-      };
-      
-      wireframeGroup.add(wireframe);
+      const torus = new THREE.Mesh(torusGeometry, torusMaterial);
+      torus.position.z = -10;
+      scene.add(torus);
     }
-    
-    scene.add(wireframeGroup);
-    wireframesRef.current = wireframeGroup;
-
-    // Create rotating torus
-    const torusGeometry = new THREE.TorusGeometry(12, 3, 16, 100);
-    const torusMaterial = new THREE.MeshBasicMaterial({
-      color: 0x00ffff,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.3
-    });
-    const torus = new THREE.Mesh(torusGeometry, torusMaterial);
-    torus.position.z = -10;
-    scene.add(torus);
-    torusRef.current = torus;
-
-    // Create floating sphere
-    const sphereGeometry = new THREE.SphereGeometry(8, 32, 32);
-    const sphereMaterial = new THREE.MeshBasicMaterial({
-      color: 0xff0080,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.2
-    });
-    const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
-    sphere.position.set(25, 15, -5);
-    scene.add(sphere);
-    sphereRef.current = sphere;
-
-    // Create pyramid
-    const pyramidGeometry = new THREE.ConeGeometry(6, 10, 4);
-    const pyramidMaterial = new THREE.MeshBasicMaterial({
-      color: 0x00ff80,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.25
-    });
-    const pyramid = new THREE.Mesh(pyramidGeometry, pyramidMaterial);
-    pyramid.position.set(-30, -20, 5);
-    pyramid.rotation.x = Math.PI;
-    scene.add(pyramid);
-    pyramidRef.current = pyramid;
-
-    // Create rotating rings
-    const ringsGroup = new THREE.Group();
-    for (let i = 0; i < 5; i++) {
-      const ringGeometry = new THREE.TorusGeometry(15 + i * 3, 0.5, 8, 100);
-      const ringMaterial = new THREE.MeshBasicMaterial({
-        color: neonColors[i % neonColors.length],
-        wireframe: true,
-        transparent: true,
-        opacity: 0.15
-      });
-      const ring = new THREE.Mesh(ringGeometry, ringMaterial);
-      ring.rotation.x = Math.PI / 2;
-      ring.rotation.z = (i * Math.PI) / 5;
-      ringsGroup.add(ring);
-    }
-    ringsGroup.position.z = -15;
-    scene.add(ringsGroup);
-    ringsRef.current = ringsGroup;
-
-    // Create grid floor
-    const gridHelper = new THREE.GridHelper(150, 30, 0x00ffff, 0x0088ff);
-    gridHelper.rotation.x = Math.PI / 2;
-    gridHelper.position.z = -25;
-    gridHelper.material.opacity = 0.1;
-    gridHelper.material.transparent = true;
-    scene.add(gridHelper);
-
-    // Create ambient light for better visibility
-    const ambientLight = new THREE.AmbientLight(0x404040, 0.5);
-    scene.add(ambientLight);
 
     // Animation
     const clock = new THREE.Clock();
@@ -342,84 +229,20 @@ const ThreeBackground = ({ darkMode, isPlaying }) => {
 
       // Rotate particles
       if (particlesRef.current) {
-        particlesRef.current.rotation.x = time * 0.1;
-        particlesRef.current.rotation.y = time * 0.15;
+        particlesRef.current.rotation.x = time * 0.05;
+        particlesRef.current.rotation.y = time * 0.1;
         
         // Pulse particles with music
         if (isPlaying) {
-          const pulse = 1 + Math.sin(time * 8) * 0.2;
+          const pulse = 1 + Math.sin(time * 4) * 0.1;
           particlesRef.current.scale.setScalar(pulse);
         }
       }
 
-      // Animate small particles
-      if (particles2Ref.current) {
-        particles2Ref.current.rotation.y = time * 0.05;
-        if (isPlaying) {
-          particles2Ref.current.rotation.x = time * 0.1;
-        }
-      }
-
-      // Animate wireframes
-      if (wireframesRef.current) {
-        wireframesRef.current.children.forEach((wireframe, index) => {
-          wireframe.rotation.x += wireframe.userData.rotationSpeed.x;
-          wireframe.rotation.y += wireframe.userData.rotationSpeed.y;
-          wireframe.rotation.z += wireframe.userData.rotationSpeed.z;
-          
-          // Float up and down
-          wireframe.position.y += Math.sin(time * wireframe.userData.floatSpeed + index) * 0.03;
-          wireframe.position.x += Math.cos(time * wireframe.userData.floatSpeed * 0.7 + index) * 0.02;
-          
-          // Pulse with music
-          if (isPlaying) {
-            const scale = 1 + Math.sin(time * 8 + index) * 0.2;
-            wireframe.scale.setScalar(scale);
-          }
-        });
-      }
-
-      // Animate torus
-      if (torusRef.current) {
-        torusRef.current.rotation.x = time * 0.5;
-        torusRef.current.rotation.y = time * 0.3;
-        if (isPlaying) {
-          torusRef.current.scale.setScalar(1 + Math.sin(time * 10) * 0.1);
-        }
-      }
-
-      // Animate sphere
-      if (sphereRef.current) {
-        sphereRef.current.rotation.x = time * 0.2;
-        sphereRef.current.rotation.y = time * 0.4;
-        sphereRef.current.position.y = 15 + Math.sin(time * 0.5) * 5;
-        if (isPlaying) {
-          sphereRef.current.scale.setScalar(1 + Math.sin(time * 6) * 0.15);
-        }
-      }
-
-      // Animate pyramid
-      if (pyramidRef.current) {
-        pyramidRef.current.rotation.y = time * 0.3;
-        pyramidRef.current.position.x = -30 + Math.cos(time * 0.4) * 10;
-        if (isPlaying) {
-          pyramidRef.current.rotation.z = time * 0.5;
-        }
-      }
-
-      // Animate rings
-      if (ringsRef.current) {
-        ringsRef.current.rotation.y = time * 0.2;
-        ringsRef.current.rotation.x = Math.sin(time * 0.3) * 0.2;
-        if (isPlaying) {
-          ringsRef.current.scale.setScalar(1 + Math.sin(time * 4) * 0.1);
-        }
-      }
-
-      // Camera movement
-      if (isPlaying) {
-        camera.position.x = Math.sin(time * 0.2) * 5;
-        camera.position.y = Math.cos(time * 0.3) * 3;
+      // Optimize camera movement for mobile
+      if (isPlaying && window.innerWidth >= 768) {
+        camera.position.x = Math.sin(time * 0.1) * 3;
+        camera.position.y = Math.cos(time * 0.15) * 2;
       } else {
         camera.position.x = 0;
         camera.position.y = 0;
@@ -432,9 +255,23 @@ const ThreeBackground = ({ darkMode, isPlaying }) => {
 
     // Handle resize
     const handleResize = () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      
+      camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setSize(width, height);
+      
+      // Adjust particle density on resize
+      if (particlesRef.current) {
+        const particles = particlesRef.current.geometry.attributes.position.array;
+        const scale = width < 768 ? 0.5 : 1;
+        for (let i = 0; i < particles.length; i += 3) {
+          particles[i] = particles[i] * scale;
+          particles[i + 1] = particles[i + 1] * scale;
+        }
+        particlesRef.current.geometry.attributes.position.needsUpdate = true;
+      }
     };
 
     window.addEventListener('resize', handleResize);
@@ -451,110 +288,16 @@ const ThreeBackground = ({ darkMode, isPlaying }) => {
       if (rendererRef.current) {
         rendererRef.current.dispose();
       }
+      if (sceneRef.current) {
+        sceneRef.current.traverse((object) => {
+          if (object.geometry) object.geometry.dispose();
+          if (object.material) object.material.dispose();
+        });
+      }
     };
   }, [darkMode, isPlaying]);
 
   return <div ref={mountRef} className="fixed inset-0 pointer-events-none z-0" />;
-};
-
-// Floating 3D Icons Component
-const FloatingIcons3D = ({ darkMode, isPlaying }) => {
-  const mountRef = useRef(null);
-
-  useEffect(() => {
-    if (!mountRef.current || !darkMode) return;
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, 300 / 200, 0.1, 1000);
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    
-    renderer.setSize(300, 200);
-    renderer.setClearColor(0x000000, 0);
-    mountRef.current.appendChild(renderer.domElement);
-
-    // Create floating icons
-    const icons = [];
-    const iconTypes = ['gamepad', 'star', 'eye', 'users'];
-    
-    iconTypes.forEach((type, index) => {
-      let geometry;
-      
-      switch(type) {
-        case 'gamepad':
-          geometry = new THREE.BoxGeometry(2, 1, 0.5);
-          break;
-        case 'star':
-          geometry = new THREE.SphereGeometry(1, 8, 6);
-          break;
-        case 'eye':
-          geometry = new THREE.ConeGeometry(1, 2, 8);
-          break;
-        case 'users':
-          geometry = new THREE.CylinderGeometry(1, 1, 2, 8);
-          break;
-      }
-      
-      const material = new THREE.MeshBasicMaterial({
-        color: [0x00ffff, 0xff0080, 0x00ff80, 0x0080ff][index],
-        wireframe: true,
-        transparent: true,
-        opacity: 0.6
-      });
-      
-      const icon = new THREE.Mesh(geometry, material);
-      icon.position.set(
-        (index - 1.5) * 4,
-        Math.sin(index) * 2,
-        0
-      );
-      
-      icon.userData = {
-        speed: 0.5 + index * 0.2,
-        floatSpeed: 0.3 + index * 0.1
-      };
-      
-      scene.add(icon);
-      icons.push(icon);
-    });
-
-    camera.position.z = 15;
-
-    const clock = new THREE.Clock();
-    
-    const animate = () => {
-      requestAnimationFrame(animate);
-      const time = clock.getElapsedTime();
-
-      icons.forEach((icon, index) => {
-        icon.rotation.x = time * icon.userData.speed;
-        icon.rotation.y = time * icon.userData.speed * 0.7;
-        
-        if (isPlaying) {
-          icon.position.y = Math.sin(time * icon.userData.floatSpeed + index) * 3;
-          icon.scale.setScalar(1 + Math.sin(time * 5 + index) * 0.2);
-        }
-      });
-
-      renderer.render(scene, camera);
-    };
-
-    animate();
-
-    return () => {
-      if (mountRef.current) {
-        mountRef.current.removeChild(renderer.domElement);
-      }
-      renderer.dispose();
-    };
-  }, [darkMode, isPlaying]);
-
-  return (
-    <div 
-      ref={mountRef} 
-      className="absolute inset-0 pointer-events-none opacity-40"
-      style={{ zIndex: 1 }}
-    />
-  );
 };
 
 const CyberApp = () => {
@@ -565,6 +308,8 @@ const CyberApp = () => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isPlaying, setIsPlaying] = useState(false);
   const [showMusicAlert, setShowMusicAlert] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   const { scrollYProgress } = useScroll();
 
@@ -572,8 +317,17 @@ const CyberApp = () => {
   const heroScale = useTransform(scrollYProgress, [0, 0.3], [1, 0.8]);
   const heroY = useTransform(scrollYProgress, [0, 0.3], [0, -100]);
 
-  // Music URL - Ganti dengan URL audio yang valid
-  const musicUrl = "src/assets/musik.mp3";
+  // Check mobile on mount and resize
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   useEffect(() => {
     const style = document.createElement('style');
@@ -600,6 +354,11 @@ const CyberApp = () => {
         return false;
       });
       if (current) setActiveSection(current);
+      
+      // Close mobile menu on scroll
+      if (mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
     };
 
     const handleMouseMove = (e) => {
@@ -619,31 +378,35 @@ const CyberApp = () => {
       document.removeEventListener('click', handleFirstInteraction);
       document.removeEventListener('scroll', handleFirstInteraction);
     };
-  }, []);
+  }, [mobileMenuOpen]);
 
   const toggleMusic = () => {
     setIsPlaying(!isPlaying);
     setShowMusicAlert(false);
   };
 
+  const toggleMobileMenu = () => {
+    setMobileMenuOpen(!mobileMenuOpen);
+  };
+
   const features = [
     {
-      icon: '🎮',
+      icon: <GamepadIcon className="w-8 h-8" />,
       title: 'Gaming Focus',
       description: 'Khusus untuk game-game populer seperti Mobile Legends, PUBG, Valorant, dan banyak lagi.'
     },
     {
-      icon: '⭐',
+      icon: <Award className="w-8 h-8" />,
       title: 'Professional Host',
       description: 'Host-host berkualitas dengan skill gaming tinggi dan kemampuan entertain yang baik.'
     },
     {
-      icon: '💬',
+      icon: <Headphones className="w-8 h-8" />,
       title: 'Interactive Chat',
       description: 'Fitur chat interaktif dengan sistem gift dan reward untuk viewer.'
     },
     {
-      icon: '📱',
+      icon: <Zap className="w-8 h-8" />,
       title: 'Multi-Platform',
       description: 'Tersedia di website dan aplikasi mobile untuk pengalaman menonton terbaik.'
     }
@@ -685,6 +448,13 @@ const CyberApp = () => {
     }
   ];
 
+  const socialLinks = [
+    { icon: <Twitter className="w-5 h-5" />, label: 'Twitter' },
+    { icon: <Instagram className="w-5 h-5" />, label: 'Instagram' },
+    { icon: <Facebook className="w-5 h-5" />, label: 'Facebook' },
+    { icon: <Youtube className="w-5 h-5" />, label: 'YouTube' }
+  ];
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -694,13 +464,21 @@ const CyberApp = () => {
     alert('Pesan terkirim! Kami akan menghubungi Anda segera.');
   };
 
+  const scrollToSection = (sectionId) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+      setMobileMenuOpen(false);
+    }
+  };
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.15,
-        duration: 0.8
+        staggerChildren: 0.1,
+        duration: 0.6
       }
     }
   };
@@ -708,15 +486,15 @@ const CyberApp = () => {
   const itemVariants = {
     hidden: { 
       opacity: 0, 
-      y: 60,
-      scale: 0.8
+      y: 40,
+      scale: 0.9
     },
     visible: {
       opacity: 1,
       y: 0,
       scale: 1,
       transition: {
-        duration: 0.8,
+        duration: 0.6,
         ease: [0.25, 0.46, 0.45, 0.94]
       }
     }
@@ -725,24 +503,21 @@ const CyberApp = () => {
   const cardVariants = {
     hidden: { 
       opacity: 0, 
-      scale: 0.9,
-      rotateX: 15 
+      y: 40
     },
     visible: {
       opacity: 1,
-      scale: 1,
-      rotateX: 0,
+      y: 0,
       transition: {
-        duration: 0.6,
+        duration: 0.5,
         ease: "easeOut"
       }
     },
     hover: {
-      scale: 1.05,
-      y: -10,
-      rotateY: 5,
+      scale: 1.03,
+      y: -5,
       transition: {
-        duration: 0.3,
+        duration: 0.2,
         ease: "easeInOut"
       }
     }
@@ -753,26 +528,48 @@ const CyberApp = () => {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.2
+        staggerChildren: 0.1
       }
     }
   };
 
   const floatingVariants = {
     float: {
-      y: [-20, 20, -20],
-      x: [-10, 10, -10],
-      rotate: [0, 5, 0],
+      y: [-10, 10, -10],
       transition: {
-        duration: 6,
+        duration: 4,
         repeat: Infinity,
         ease: "easeInOut"
       }
     }
   };
 
+  const mobileMenuVariants = {
+    closed: {
+      opacity: 0,
+      y: -20,
+      transition: {
+        duration: 0.2
+      }
+    },
+    open: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.3,
+        staggerChildren: 0.1,
+        delayChildren: 0.1
+      }
+    }
+  };
+
+  const mobileMenuItemVariants = {
+    closed: { opacity: 0, x: -20 },
+    open: { opacity: 1, x: 0 }
+  };
+
   return (
-    <div className={`min-h-screen transition-colors duration-1000 font-exo ${
+    <div className={`min-h-screen transition-colors duration-500 font-exo overflow-x-hidden ${
       darkMode 
         ? 'bg-gradient-to-br from-gray-900 via-purple-900 to-black text-white' 
         : 'bg-gradient-to-br from-gray-50 via-blue-50 to-purple-50 text-gray-900'
@@ -785,179 +582,77 @@ const CyberApp = () => {
       <motion.div
         initial={{ x: 100, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
-        transition={{ delay: 1, duration: 0.8 }}
-        className="fixed top-24 right-4 z-50 flex flex-col items-end gap-4"
+        transition={{ delay: 0.5, duration: 0.6 }}
+        className={`fixed ${isMobile ? 'top-20 right-3' : 'top-24 right-4'} z-50 flex flex-col items-end gap-3`}
       >
         {/* Music Alert */}
         <AnimatePresence>
-          {showMusicAlert && (
+          {showMusicAlert && !isMobile && (
             <motion.div
               initial={{ opacity: 0, y: 20, scale: 0.8 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -20, scale: 0.8 }}
-              className={`px-4 py-3 rounded-xl border-2 backdrop-blur-sm font-rajdhani font-semibold ${
+              className={`px-3 py-2 rounded-lg border backdrop-blur-sm font-rajdhani font-semibold text-sm ${
                 darkMode 
-                  ? 'bg-black/50 border-neon-pink text-neon-pink' 
-                  : 'bg-white/80 border-purple-500 text-purple-600'
+                  ? 'bg-black/60 border-neon-pink text-neon-pink' 
+                  : 'bg-white/90 border-purple-500 text-purple-600'
               }`}
             >
-              🎵 Music Ready! Click to play
+              🎵 Click to play
             </motion.div>
           )}
         </AnimatePresence>
 
         {/* Music Toggle Button */}
         <motion.button
-          whileHover={{ scale: 1.1 }}
+          whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.9 }}
           onClick={toggleMusic}
-          className={`p-4 rounded-xl border-2 backdrop-blur-sm transition-all duration-300 ${
+          className={`p-3 rounded-lg border backdrop-blur-sm transition-all duration-200 ${
             darkMode
-              ? 'bg-black/50 border-neon-cyan hover:bg-neon-cyan/20'
-              : 'bg-white/80 border-blue-500 hover:bg-blue-100'
+              ? 'bg-black/60 border-neon-cyan hover:bg-neon-cyan/20'
+              : 'bg-white/90 border-blue-500 hover:bg-blue-100'
           } ${isPlaying ? 'text-neon-green' : 'text-gray-400'}`}
+          aria-label={isPlaying ? "Pause music" : "Play music"}
         >
           {isPlaying ? (
             <motion.div
-              animate={{ scale: [1, 1.2, 1] }}
+              animate={{ scale: [1, 1.1, 1] }}
               transition={{ duration: 2, repeat: Infinity }}
             >
-              <Volume2 size={24} />
+              <Volume2 size={isMobile ? 20 : 24} />
             </motion.div>
           ) : (
-            <VolumeX size={24} />
+            <VolumeX size={isMobile ? 20 : 24} />
           )}
         </motion.button>
-
-        {/* Now Playing Indicator */}
-        <AnimatePresence>
-          {isPlaying && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className={`px-4 py-2 rounded-full border backdrop-blur-sm font-tech text-sm ${
-                darkMode 
-                  ? 'bg-black/30 border-neon-green text-neon-green' 
-                  : 'bg-white/50 border-green-400 text-green-600'
-              }`}
-            >
-              <motion.div
-                animate={{ opacity: [0.5, 1, 0.5] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="flex items-center gap-2"
-              >
-                <div className="w-2 h-2 bg-current rounded-full" />
-                Now Playing: I'll Do It - Speed Up
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </motion.div>
-
-      {/* Animated Background Elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-10">
-        <motion.div
-          className={`absolute w-80 h-80 rounded-full blur-3xl ${
-            darkMode ? 'bg-neon-pink/10' : 'bg-pink-300/20'
-          }`}
-          animate={{
-            x: mousePosition.x - 160,
-            y: mousePosition.y - 160,
-          }}
-          transition={{
-            type: "spring",
-            damping: 30,
-            stiffness: 200,
-            mass: 0.5
-          }}
-        />
-        
-        {[...Array(15)].map((_, i) => (
-          <motion.div
-            key={i}
-            variants={floatingVariants}
-            animate="float"
-            className={`absolute rounded-full ${
-              darkMode ? 'bg-neon-blue/20' : 'bg-blue-300/30'
-            }`}
-            style={{
-              width: Math.random() * 80 + 20,
-              height: Math.random() * 80 + 20,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-          />
-        ))}
-
-        <motion.div 
-          className={`fixed top-0 left-0 h-1 z-50 ${
-            darkMode 
-              ? 'bg-gradient-to-r from-neon-blue via-neon-pink to-neon-green' 
-              : 'bg-gradient-to-r from-blue-500 via-purple-500 to-green-500'
-          }`}
-          style={{ scaleX: scrollYProgress }}
-        />
-
-        {/* Music Visualizer Effect */}
-        <AnimatePresence>
-          {isPlaying && (
-            <>
-              {[...Array(8)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={{ 
-                    scale: [1, 1.5, 1],
-                    opacity: [0.3, 0.8, 0.3]
-                  }}
-                  transition={{
-                    duration: 2 + Math.random(),
-                    repeat: Infinity,
-                    delay: i * 0.2,
-                    ease: "easeInOut"
-                  }}
-                  className={`absolute rounded-full ${
-                    darkMode ? 'bg-neon-cyan/20' : 'bg-cyan-300/30'
-                  }`}
-                  style={{
-                    width: Math.random() * 100 + 50,
-                    height: Math.random() * 100 + 50,
-                    left: `${Math.random() * 100}%`,
-                    top: `${Math.random() * 100}%`,
-                  }}
-                />
-              ))}
-            </>
-          )}
-        </AnimatePresence>
-      </div>
 
       {/* Navigation */}
       <motion.nav 
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className={`fixed top-0 w-full z-50 transition-all duration-500 font-rajdhani ${
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className={`fixed top-0 w-full z-40 transition-all duration-300 font-rajdhani ${
           darkMode 
-            ? 'bg-gray-900/90 backdrop-blur-xl border-b border-neon-blue/20' 
-            : 'bg-white/90 backdrop-blur-xl border-b border-blue-200'
+            ? 'bg-gray-900/95 backdrop-blur-md border-b border-neon-blue/20' 
+            : 'bg-white/95 backdrop-blur-md border-b border-blue-200'
         }`}
       >
-        <div className="cyber-container mx-auto px-4 py-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="flex items-center justify-between">
             <motion.div
-              whileHover={{ scale: 1.05 }}
-              className="flex items-center gap-3"
+              whileHover={{ scale: 1.03 }}
+              className="flex items-center gap-2 sm:gap-3"
             >
               <motion.div
                 whileHover={{ rotate: 360 }}
                 transition={{ duration: 0.6 }}
               >
-                <Logo darkMode={darkMode} className="h-12 w-auto" />
+                <Logo darkMode={darkMode} className="h-10 sm:h-12 w-auto" />
               </motion.div>
               <motion.div 
-                className={`text-2xl font-bold cyber-text hidden lg:block ${
+                className={`text-xl sm:text-2xl font-bold cyber-text hidden sm:block ${
                   darkMode ? 'text-neon-green' : 'text-green-600'
                 }`}
               >
@@ -965,12 +660,13 @@ const CyberApp = () => {
               </motion.div>
             </motion.div>
 
-            <div className="hidden md:flex items-center gap-6 font-rajdhani font-semibold">
+            {/* Desktop Navigation */}
+            <div className="hidden md:flex items-center gap-4 lg:gap-6 font-rajdhani font-semibold">
               {['home', 'about', 'features', 'games', 'team', 'contact'].map((item) => (
                 <motion.button
                   key={item}
-                  onClick={() => document.getElementById(item)?.scrollIntoView({ behavior: 'smooth' })}
-                  className={`relative capitalize transition-all duration-300 px-4 py-2 rounded-full ${
+                  onClick={() => scrollToSection(item)}
+                  className={`relative capitalize transition-all duration-200 px-3 py-1.5 lg:px-4 lg:py-2 rounded-full text-sm lg:text-base ${
                     activeSection === item
                       ? darkMode 
                         ? 'text-neon-pink bg-neon-pink/10' 
@@ -979,7 +675,7 @@ const CyberApp = () => {
                         ? 'text-gray-300 hover:text-neon-cyan hover:bg-neon-cyan/10' 
                         : 'text-gray-600 hover:text-blue-600 hover:bg-blue-100'
                   }`}
-                  whileHover={{ y: -2, scale: 1.05 }}
+                  whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.95 }}
                 >
                   {item}
@@ -996,51 +692,110 @@ const CyberApp = () => {
               ))}
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               <motion.button
-                whileHover={{ scale: 1.1, rotate: 180 }}
+                whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setDarkMode(!darkMode)}
-                className={`p-3 rounded-xl transition-all duration-500 ${
+                className={`p-2 sm:p-3 rounded-lg transition-all duration-200 ${
                   darkMode 
-                    ? 'bg-neon-blue/20 text-neon-blue hover:bg-neon-blue/30 hover:shadow-lg hover:shadow-neon-blue/30' 
-                    : 'bg-blue-100 text-blue-600 hover:bg-blue-200 hover:shadow-lg hover:shadow-blue-500/30'
+                    ? 'bg-neon-blue/20 text-neon-blue hover:bg-neon-blue/30' 
+                    : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
                 }`}
+                aria-label="Toggle theme"
               >
-                {darkMode ? <Sun size={20} /> : <Moon size={20} />}
+                {darkMode ? <Sun size={isMobile ? 18 : 20} /> : <Moon size={isMobile ? 18 : 20} />}
+              </motion.button>
+
+              {/* Mobile Menu Button */}
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                onClick={toggleMobileMenu}
+                className={`md:hidden p-2 rounded-lg transition-all duration-200 ${
+                  darkMode 
+                    ? 'hover:bg-gray-800' 
+                    : 'hover:bg-gray-100'
+                }`}
+                aria-label="Toggle menu"
+              >
+                {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
               </motion.button>
 
               <motion.button
-                whileHover={{ scale: 1.05 }}
+                whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-                className={`px-6 py-3 rounded-xl font-bold transition-all relative overflow-hidden font-rajdhani ${
+                onClick={() => scrollToSection('contact')}
+                className={`hidden sm:flex px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-bold transition-all relative overflow-hidden font-rajdhani text-sm sm:text-base ${
                   darkMode
-                    ? 'bg-gradient-to-r from-neon-blue to-neon-pink text-black hover:shadow-2xl hover:shadow-neon-pink/40'
-                    : 'bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:shadow-2xl hover:shadow-purple-500/40'
+                    ? 'bg-gradient-to-r from-neon-blue to-neon-pink text-black hover:shadow-lg hover:shadow-neon-pink/30'
+                    : 'bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:shadow-lg hover:shadow-purple-500/30'
                 }`}
               >
                 <span className="relative z-10">Contact</span>
-                <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-neon-green to-neon-cyan opacity-0"
-                  whileHover={{ opacity: 1 }}
-                  transition={{ duration: 0.3 }}
-                />
               </motion.button>
             </div>
           </div>
+
+          {/* Mobile Menu */}
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.div
+                variants={mobileMenuVariants}
+                initial="closed"
+                animate="open"
+                exit="closed"
+                className={`md:hidden mt-4 pb-4 rounded-xl border backdrop-blur-lg ${
+                  darkMode 
+                    ? 'bg-gray-900/95 border-neon-blue/30' 
+                    : 'bg-white/95 border-blue-200'
+                }`}
+              >
+                <div className="flex flex-col space-y-1 px-2">
+                  {['home', 'about', 'features', 'games', 'team', 'contact'].map((item) => (
+                    <motion.button
+                      key={item}
+                      variants={mobileMenuItemVariants}
+                      onClick={() => scrollToSection(item)}
+                      className={`capitalize px-4 py-3 rounded-lg text-left transition-all duration-200 font-rajdhani font-semibold ${
+                        activeSection === item
+                          ? darkMode 
+                            ? 'text-neon-pink bg-neon-pink/10' 
+                            : 'text-purple-600 bg-purple-100'
+                          : darkMode 
+                            ? 'text-gray-300 hover:text-neon-cyan hover:bg-neon-cyan/10' 
+                            : 'text-gray-600 hover:text-blue-600 hover:bg-blue-100'
+                      }`}
+                    >
+                      {item}
+                    </motion.button>
+                  ))}
+                  <motion.button
+                    variants={mobileMenuItemVariants}
+                    onClick={() => scrollToSection('contact')}
+                    className={`mt-2 px-4 py-3 rounded-lg font-bold text-center transition-all font-rajdhani ${
+                      darkMode
+                        ? 'bg-gradient-to-r from-neon-blue to-neon-pink text-black'
+                        : 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
+                    }`}
+                  >
+                    Contact Us
+                  </motion.button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </motion.nav>
 
       {/* Hero Section */}
-      <section id="home" className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
+      <section id="home" className="min-h-screen flex items-center justify-center relative overflow-hidden pt-16 sm:pt-20">
         <motion.div
           style={{ 
             opacity: heroOpacity,
             scale: heroScale,
             y: heroY
           }}
-          className="cyber-container mx-auto px-4 text-center relative z-20"
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-20 w-full"
         >
           <motion.div
             variants={containerVariants}
@@ -1049,14 +804,14 @@ const CyberApp = () => {
           >
             <motion.div
               variants={itemVariants}
-              className="flex justify-center mb-8"
+              className="flex justify-center mb-6 sm:mb-8"
             >
               <motion.div
                 className="relative"
-                whileHover={{ scale: 1.1 }}
+                whileHover={{ scale: isMobile ? 1 : 1.1 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
-                <Logo darkMode={darkMode} className="h-48 w-auto mx-auto drop-shadow-2xl" />
+                <Logo darkMode={darkMode} className="h-32 sm:h-48 w-auto mx-auto drop-shadow-lg" />
                 <motion.div
                   className={`absolute inset-0 rounded-full blur-xl ${
                     darkMode ? 'bg-neon-blue/30' : 'bg-blue-400/30'
@@ -1076,7 +831,7 @@ const CyberApp = () => {
 
             <motion.div
               variants={itemVariants}
-              className={`inline-flex items-center gap-3 px-8 py-4 rounded-full font-tech mb-8 border backdrop-blur-sm ${
+              className={`inline-flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-full font-tech mb-6 sm:mb-8 border backdrop-blur-sm text-xs sm:text-sm ${
                 darkMode 
                   ? 'bg-neon-green/10 border-neon-green text-neon-green' 
                   : 'bg-green-100 border-green-400 text-green-600'
@@ -1093,7 +848,7 @@ const CyberApp = () => {
                 <motion.div
                   animate={{ scale: [1, 1.5, 1] }}
                   transition={{ duration: 1, repeat: Infinity }}
-                  className="ml-2"
+                  className="ml-1 sm:ml-2"
                 >
                   🎵
                 </motion.div>
@@ -1102,22 +857,22 @@ const CyberApp = () => {
             
             <motion.h1 
               variants={itemVariants}
-              className={`cyber-text text-7xl lg:text-9xl font-bold mb-8 leading-tight ${
+              className={`cyber-text text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold mb-6 sm:mb-8 leading-tight px-2 ${
                 darkMode ? '' : 'text-gray-900'
               }`}
             >
               <motion.span
                 className="cyber-glitch"
                 data-text="WOO"
-                whileHover={{ scale: 1.05 }}
+                whileHover={{ scale: isMobile ? 1 : 1.05 }}
               >
                 WOO
               </motion.span>
               <span className={darkMode ? 'text-neon-blue' : 'text-blue-600'}>HO</span>
               <motion.span 
-                className={`block cyber-glitch ${darkMode ? 'text-neon-green' : 'text-green-600'}`}
+                className={`block cyber-glitch mt-2 ${darkMode ? 'text-neon-green' : 'text-green-600'}`}
                 data-text="LIVE ID"
-                whileHover={{ scale: 1.05 }}
+                whileHover={{ scale: isMobile ? 1 : 1.05 }}
               >
                 LIVE ID
               </motion.span>
@@ -1125,7 +880,7 @@ const CyberApp = () => {
             
             <motion.p 
               variants={itemVariants}
-              className={`text-2xl lg:text-3xl mb-12 max-w-4xl mx-auto leading-relaxed font-exo ${
+              className={`text-base sm:text-lg md:text-xl lg:text-2xl mb-8 sm:mb-12 max-w-3xl lg:max-w-4xl mx-auto leading-relaxed font-exo px-4 ${
                 darkMode ? 'text-gray-300' : 'text-gray-600'
               }`}
             >
@@ -1135,15 +890,12 @@ const CyberApp = () => {
 
             <motion.div 
               variants={itemVariants}
-              className="flex flex-wrap justify-center gap-6 mb-16 font-rajdhani"
+              className="flex flex-col sm:flex-row justify-center gap-4 sm:gap-6 mb-12 sm:mb-16 font-rajdhani px-4"
             >
               <motion.button
-                whileHover={{ 
-                  scale: 1.05,
-                  boxShadow: darkMode ? "0 0 30px rgba(0, 245, 255, 0.5)" : "0 0 30px rgba(59, 130, 246, 0.5)"
-                }}
-                whileTap={{ scale: 0.95 }}
-                className={`px-10 py-5 rounded-xl font-bold text-xl flex items-center gap-4 transition-all relative overflow-hidden group ${
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className={`px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-bold text-base sm:text-lg flex items-center justify-center gap-2 sm:gap-4 transition-all relative overflow-hidden group ${
                   darkMode
                     ? 'bg-gradient-to-r from-neon-blue to-neon-pink text-black'
                     : 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
@@ -1153,76 +905,63 @@ const CyberApp = () => {
                   animate={{ rotate: [0, 360] }}
                   transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
                 >
-                  <GamepadIcon size={28} />
+                  <GamepadIcon size={isMobile ? 20 : 24} />
                 </motion.span>
                 Mulai Streaming
-                <ArrowRight size={24} />
-                <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-neon-green to-neon-cyan opacity-0 group-hover:opacity-100"
-                  transition={{ duration: 0.3 }}
-                />
+                <ArrowRight size={isMobile ? 18 : 22} />
               </motion.button>
               
               <motion.button
-                whileHover={{ 
-                  scale: 1.05,
-                  boxShadow: darkMode ? "0 0 30px rgba(0, 255, 128, 0.3)" : "0 0 30px rgba(34, 197, 94, 0.3)"
-                }}
-                whileTap={{ scale: 0.95 }}
-                className={`px-10 py-5 rounded-xl font-bold text-xl border-2 flex items-center gap-4 transition-all backdrop-blur-sm ${
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className={`px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-bold text-base sm:text-lg border-2 flex items-center justify-center gap-2 sm:gap-4 transition-all backdrop-blur-sm ${
                   darkMode
                     ? 'border-neon-green text-neon-green hover:bg-neon-green hover:text-black'
                     : 'border-green-500 text-green-600 hover:bg-green-500 hover:text-white'
                 }`}
               >
-                <Eye size={28} />
+                <Eye size={isMobile ? 20 : 24} />
                 Tonton Stream
               </motion.button>
             </motion.div>
-
-            {/* 3D Icons for Stats Section */}
-            <div className="relative mb-16">
-              <FloatingIcons3D darkMode={darkMode} isPlaying={isPlaying} />
-            </div>
 
             <motion.div
               variants={staggerVariants}
               initial="hidden"
               animate="visible"
-              className="grid grid-cols-2 lg:grid-cols-4 gap-6 max-w-4xl mx-auto font-rajdhani"
+              className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 max-w-4xl mx-auto font-rajdhani px-2"
             >
               {[
-                { number: '500K+', label: 'Daily Users', icon: <Users className={darkMode ? 'text-neon-green' : 'text-green-500'} /> },
-                { number: '50+', label: 'Pro Hosts', icon: <Star className={darkMode ? 'text-neon-pink' : 'text-pink-500'} /> },
-                { number: '10M+', label: 'Monthly Views', icon: <Eye className={darkMode ? 'text-neon-blue' : 'text-blue-500'} /> },
-                { number: '24/7', label: 'Live Streaming', icon: <Sparkles className={darkMode ? 'text-neon-cyan' : 'text-cyan-500'} /> }
+                { number: '500K+', label: 'Daily Users', icon: <Users className={`w-5 h-5 sm:w-6 sm:h-6 ${darkMode ? 'text-neon-green' : 'text-green-500'}`} /> },
+                { number: '50+', label: 'Pro Hosts', icon: <Star className={`w-5 h-5 sm:w-6 sm:h-6 ${darkMode ? 'text-neon-pink' : 'text-pink-500'}`} /> },
+                { number: '10M+', label: 'Monthly Views', icon: <Eye className={`w-5 h-5 sm:w-6 sm:h-6 ${darkMode ? 'text-neon-blue' : 'text-blue-500'}`} /> },
+                { number: '24/7', label: 'Live Streaming', icon: <Sparkles className={`w-5 h-5 sm:w-6 sm:h-6 ${darkMode ? 'text-neon-cyan' : 'text-cyan-500'}`} /> }
               ].map((stat, index) => (
                 <motion.div
                   key={stat.label}
                   variants={cardVariants}
-                  whileHover="hover"
-                  className={`text-center p-8 rounded-2xl border-2 backdrop-blur-sm transition-all duration-500 ${
+                  whileHover={isMobile ? {} : "hover"}
+                  className={`text-center p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 backdrop-blur-sm transition-all duration-300 ${
                     darkMode 
-                      ? 'bg-black/30 border-neon-blue/30 hover:border-neon-pink hover:bg-black/50' 
-                      : 'bg-white/50 border-blue-200 hover:border-purple-300 hover:bg-white/70'
+                      ? 'bg-black/30 border-neon-blue/30 hover:border-neon-pink' 
+                      : 'bg-white/50 border-blue-200 hover:border-purple-300'
                   }`}
                 >
                   <motion.div 
-                    className="flex justify-center mb-4"
-                    whileHover={{ scale: 1.2, rotate: 360 }}
-                    transition={{ duration: 0.6 }}
+                    className="flex justify-center mb-2 sm:mb-4"
+                    whileHover={isMobile ? {} : { scale: 1.1 }}
+                    transition={{ duration: 0.3 }}
                   >
                     {stat.icon}
                   </motion.div>
                   <motion.div 
-                    className={`text-3xl font-bold mb-2 font-orbitron ${
+                    className={`text-xl sm:text-2xl md:text-3xl font-bold mb-1 sm:mb-2 font-orbitron ${
                       darkMode ? 'text-neon-cyan' : 'text-blue-600'
                     }`}
-                    whileHover={{ scale: 1.1 }}
                   >
                     {stat.number}
                   </motion.div>
-                  <div className={`text-sm font-medium font-tech ${
+                  <div className={`text-xs sm:text-sm font-medium font-tech ${
                     darkMode ? 'text-gray-400' : 'text-gray-600'
                   }`}>
                     {stat.label}
@@ -1233,17 +972,17 @@ const CyberApp = () => {
 
             <motion.div
               variants={itemVariants}
-              className="mt-16 font-tech"
+              className="mt-12 sm:mt-16 font-tech"
             >
               <motion.div
-                animate={{ y: [0, 10, 0] }}
+                animate={{ y: [0, 8, 0] }}
                 transition={{ duration: 2, repeat: Infinity }}
-                className={`inline-flex flex-col items-center gap-2 ${
+                className={`inline-flex flex-col items-center gap-1 sm:gap-2 ${
                   darkMode ? 'text-neon-cyan' : 'text-blue-600'
                 }`}
               >
-                <span className="text-sm">Scroll untuk explore</span>
-                <ChevronDown size={20} />
+                <span className="text-xs sm:text-sm">Scroll untuk explore</span>
+                <ChevronDown size={isMobile ? 16 : 20} />
               </motion.div>
             </motion.div>
           </motion.div>
@@ -1251,43 +990,37 @@ const CyberApp = () => {
       </section>
 
       {/* About Section */}
-      <section id="about" className="py-32 relative z-20">
-        <div className="cyber-container mx-auto px-4">
+      <section id="about" className="py-16 sm:py-24 md:py-32 relative z-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 100 }}
+            initial={{ opacity: 0, y: 60 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            className="text-center mb-20"
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="text-center mb-12 sm:mb-16 md:mb-20"
           >
-            <motion.div
-              whileInView={{ scale: 1.05 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <h2 className={`cyber-text text-6xl lg:text-7xl font-bold mb-8 ${
-                darkMode ? '' : 'text-gray-900'
-              }`}>
-                TENTANG <span className={darkMode ? 'text-neon-pink' : 'text-purple-600'}>WOOHO</span>
-              </h2>
-            </motion.div>
+            <h2 className={`cyber-text text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-6 sm:mb-8 ${
+              darkMode ? '' : 'text-gray-900'
+            }`}>
+              TENTANG <span className={darkMode ? 'text-neon-pink' : 'text-purple-600'}>WOOHO</span>
+            </h2>
             <motion.div 
-              className={`w-32 h-2 mx-auto mb-8 ${
+              className={`w-24 h-1.5 sm:h-2 mx-auto mb-6 sm:mb-8 ${
                 darkMode ? 'bg-gradient-to-r from-neon-cyan to-neon-pink' : 'bg-gradient-to-r from-blue-500 to-purple-500'
               }`}
               initial={{ width: 0 }}
-              whileInView={{ width: 128 }}
+              whileInView={{ width: "6rem" }}
               viewport={{ once: true }}
-              transition={{ delay: 0.5, duration: 1 }}
+              transition={{ delay: 0.3, duration: 0.8 }}
             />
             <motion.p 
-              className={`text-2xl max-w-4xl mx-auto leading-relaxed font-exo ${
+              className={`text-base sm:text-lg md:text-xl lg:text-2xl max-w-3xl lg:max-w-4xl mx-auto leading-relaxed font-exo px-4 ${
                 darkMode ? 'text-gray-300' : 'text-gray-600'
               }`}
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.8, duration: 1 }}
+              transition={{ delay: 0.5, duration: 0.8 }}
             >
               <span className={`${darkMode ? 'text-neon-green' : 'text-green-600'} font-bold font-rajdhani`}>Wooho Live ID</span> adalah platform live streaming gaming terdepan di Indonesia 
               yang menghubungkan talenta-talenta gaming terbaik dengan jutaan penggemar game.
@@ -1298,46 +1031,39 @@ const CyberApp = () => {
             variants={staggerVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 font-exo"
+            viewport={{ once: true, margin: "-50px" }}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 font-exo"
           >
             {features.map((feature, index) => (
               <motion.div
                 key={feature.title}
                 variants={cardVariants}
-                whileHover="hover"
-                className={`p-8 rounded-3xl border-2 backdrop-blur-sm transition-all duration-500 group ${
+                whileHover={isMobile ? {} : "hover"}
+                className={`p-6 sm:p-8 rounded-xl sm:rounded-2xl lg:rounded-3xl border-2 backdrop-blur-sm transition-all duration-300 group ${
                   darkMode 
-                    ? 'bg-black/30 border-neon-blue/30 hover:border-neon-pink hover:bg-black/50' 
-                    : 'bg-white/50 border-blue-200 hover:border-purple-300 hover:bg-white/70'
+                    ? 'bg-black/30 border-neon-blue/30 hover:border-neon-pink' 
+                    : 'bg-white/50 border-blue-200 hover:border-purple-300'
                 }`}
               >
                 <motion.div 
-                  className={`text-5xl mb-6 transition-transform duration-500 ${
+                  className={`text-3xl sm:text-4xl mb-4 sm:mb-6 transition-colors duration-300 ${
                     darkMode ? 'group-hover:text-neon-pink' : 'group-hover:text-purple-600'
                   }`}
-                  whileHover={{ 
-                    scale: 1.3, 
-                    rotate: [0, -10, 10, -10, 10, 0],
-                    transition: { duration: 0.6 }
-                  }}
+                  whileHover={isMobile ? {} : { scale: 1.1 }}
                 >
                   {feature.icon}
                 </motion.div>
                 <motion.h3 
-                  className={`text-2xl font-bold mb-4 font-rajdhani ${
+                  className={`text-xl sm:text-2xl font-bold mb-3 sm:mb-4 font-rajdhani ${
                     darkMode ? 'text-neon-cyan' : 'text-blue-600'
                   }`}
-                  whileHover={{ scale: 1.05 }}
                 >
                   {feature.title}
                 </motion.h3>
                 <motion.p 
-                  className={`text-lg leading-relaxed ${
+                  className={`text-sm sm:text-base leading-relaxed ${
                     darkMode ? 'text-gray-400' : 'text-gray-600'
                   }`}
-                  initial={{ opacity: 0.8 }}
-                  whileHover={{ opacity: 1 }}
                 >
                   {feature.description}
                 </motion.p>
@@ -1348,32 +1074,32 @@ const CyberApp = () => {
       </section>
 
       {/* Games Section */}
-      <section id="games" className={`py-32 relative z-20 ${
-        darkMode ? 'bg-black/30' : 'bg-gray-100'
+      <section id="games" className={`py-16 sm:py-24 md:py-32 relative z-20 ${
+        darkMode ? 'bg-black/20' : 'bg-gray-100'
       }`}>
-        <div className="cyber-container mx-auto px-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 100 }}
+            initial={{ opacity: 0, y: 60 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            className="text-center mb-20"
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="text-center mb-12 sm:mb-16 md:mb-20"
           >
-            <h2 className={`cyber-text text-6xl lg:text-7xl font-bold mb-8 ${
+            <h2 className={`cyber-text text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-6 sm:mb-8 ${
               darkMode ? '' : 'text-gray-900'
             }`}>
               GAME <span className={darkMode ? 'text-neon-green' : 'text-green-600'}>POPULER</span>
             </h2>
             <motion.div 
-              className={`w-32 h-2 mx-auto mb-8 ${
+              className={`w-24 h-1.5 sm:h-2 mx-auto mb-6 sm:mb-8 ${
                 darkMode ? 'bg-gradient-to-r from-neon-green to-neon-blue' : 'bg-gradient-to-r from-green-500 to-blue-500'
               }`}
               initial={{ width: 0 }}
-              whileInView={{ width: 128 }}
+              whileInView={{ width: "6rem" }}
               viewport={{ once: true }}
-              transition={{ delay: 0.5, duration: 1 }}
+              transition={{ delay: 0.3, duration: 0.8 }}
             />
-            <p className={`text-2xl font-exo ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+            <p className={`text-base sm:text-lg md:text-xl font-exo px-4 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
               Game-game yang paling banyak di-stream di platform kami
             </p>
           </motion.div>
@@ -1382,40 +1108,40 @@ const CyberApp = () => {
             variants={staggerVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto font-rajdhani"
+            viewport={{ once: true, margin: "-50px" }}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto font-rajdhani"
           >
             {games.map((game, index) => (
               <motion.div
                 key={game.name}
                 variants={cardVariants}
-                whileHover="hover"
-                className={`p-6 rounded-2xl border-2 backdrop-blur-sm transition-all duration-500 ${
+                whileHover={isMobile ? {} : "hover"}
+                className={`p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 backdrop-blur-sm transition-all duration-300 ${
                   darkMode 
-                    ? 'bg-black/30 border-neon-green/30 hover:border-neon-blue hover:bg-black/50' 
-                    : 'bg-white/50 border-green-200 hover:border-blue-300 hover:bg-white/70'
+                    ? 'bg-black/30 border-neon-green/30 hover:border-neon-blue' 
+                    : 'bg-white/50 border-green-200 hover:border-blue-300'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 sm:gap-4">
                     <motion.div 
-                      className="text-3xl"
-                      whileHover={{ scale: 1.3, rotate: 15 }}
+                      className="text-2xl sm:text-3xl"
+                      whileHover={isMobile ? {} : { scale: 1.2 }}
                       transition={{ duration: 0.2 }}
                     >
                       {game.icon}
                     </motion.div>
                     <div>
-                      <h3 className={`text-xl font-bold font-rajdhani ${
+                      <h3 className={`text-lg sm:text-xl font-bold font-rajdhani ${
                         darkMode ? 'text-white' : 'text-gray-900'
                       }`}>
                         {game.name}
                       </h3>
-                      <div className={`w-40 rounded-full h-3 overflow-hidden mt-2 ${
+                      <div className={`w-32 sm:w-40 rounded-full h-2 sm:h-3 overflow-hidden mt-2 ${
                         darkMode ? 'bg-gray-700' : 'bg-gray-300'
                       }`}>
                         <motion.div 
-                          className={`h-3 rounded-full ${
+                          className={`h-2 sm:h-3 rounded-full ${
                             darkMode 
                               ? 'bg-gradient-to-r from-neon-green to-neon-blue' 
                               : 'bg-gradient-to-r from-green-500 to-blue-500'
@@ -1423,19 +1149,19 @@ const CyberApp = () => {
                           initial={{ width: 0 }}
                           whileInView={{ width: game.popularity }}
                           viewport={{ once: true }}
-                          transition={{ delay: 0.5 + index * 0.1, duration: 1, ease: "easeOut" }}
+                          transition={{ delay: 0.3 + index * 0.05, duration: 0.8, ease: "easeOut" }}
                         />
                       </div>
                     </div>
                   </div>
                   <motion.div 
-                    className={`font-bold text-lg font-tech ${
+                    className={`font-bold text-base sm:text-lg font-tech ${
                       darkMode ? 'text-neon-pink' : 'text-pink-600'
                     }`}
                     initial={{ opacity: 0, scale: 0.8 }}
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
-                    transition={{ delay: 0.8 + index * 0.1, type: "spring", stiffness: 300 }}
+                    transition={{ delay: 0.5 + index * 0.05, type: "spring", stiffness: 300 }}
                   >
                     {game.popularity}
                   </motion.div>
@@ -1447,30 +1173,30 @@ const CyberApp = () => {
       </section>
 
       {/* Team Section */}
-      <section id="team" className="py-32 relative z-20">
-        <div className="cyber-container mx-auto px-4">
+      <section id="team" className="py-16 sm:py-24 md:py-32 relative z-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 100 }}
+            initial={{ opacity: 0, y: 60 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            className="text-center mb-20"
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="text-center mb-12 sm:mb-16 md:mb-20"
           >
-            <h2 className={`cyber-text text-6xl lg:text-7xl font-bold mb-8 ${
+            <h2 className={`cyber-text text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-6 sm:mb-8 ${
               darkMode ? '' : 'text-gray-900'
             }`}>
               TIM <span className={darkMode ? 'text-neon-blue' : 'text-blue-600'}>KAMI</span>
             </h2>
             <motion.div 
-              className={`w-32 h-2 mx-auto mb-8 ${
+              className={`w-24 h-1.5 sm:h-2 mx-auto mb-6 sm:mb-8 ${
                 darkMode ? 'bg-gradient-to-r from-neon-blue to-neon-cyan' : 'bg-gradient-to-r from-blue-500 to-cyan-500'
               }`}
               initial={{ width: 0 }}
-              whileInView={{ width: 128 }}
+              whileInView={{ width: "6rem" }}
               viewport={{ once: true }}
-              transition={{ delay: 0.5, duration: 1 }}
+              transition={{ delay: 0.3, duration: 0.8 }}
             />
-            <p className={`text-2xl font-exo ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+            <p className={`text-base sm:text-lg md:text-xl font-exo px-4 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
               Orang-orang hebat di balik kesuksesan Wooho Live
             </p>
           </motion.div>
@@ -1479,38 +1205,38 @@ const CyberApp = () => {
             variants={staggerVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto font-exo"
+            viewport={{ once: true, margin: "-50px" }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto font-exo"
           >
             {teamMembers.map((member, index) => (
               <motion.div
                 key={member.id}
                 variants={cardVariants}
-                whileHover="hover"
-                className={`p-8 rounded-3xl border-2 backdrop-blur-sm transition-all duration-500 text-center ${
+                whileHover={isMobile ? {} : "hover"}
+                className={`p-6 sm:p-8 rounded-xl sm:rounded-2xl lg:rounded-3xl border-2 backdrop-blur-sm transition-all duration-300 text-center ${
                   darkMode 
-                    ? 'bg-black/30 border-neon-blue/30 hover:border-neon-pink hover:bg-black/50' 
-                    : 'bg-white/50 border-blue-200 hover:border-purple-300 hover:bg-white/70'
+                    ? 'bg-black/30 border-neon-blue/30 hover:border-neon-pink' 
+                    : 'bg-white/50 border-blue-200 hover:border-purple-300'
                 }`}
               >
                 <motion.div 
-                  className="text-8xl mb-6"
-                  whileHover={{ scale: 1.1 }}
+                  className="text-6xl sm:text-7xl mb-4 sm:mb-6"
+                  whileHover={isMobile ? {} : { scale: 1.05 }}
                   transition={{ duration: 0.3 }}
                 >
                   {member.image}
                 </motion.div>
-                <h3 className={`text-2xl font-bold mb-2 font-rajdhani ${
+                <h3 className={`text-xl sm:text-2xl font-bold mb-2 font-rajdhani ${
                   darkMode ? 'text-neon-cyan' : 'text-blue-600'
                 }`}>
                   {member.name}
                 </h3>
-                <p className={`text-lg mb-4 font-tech ${
+                <p className={`text-base sm:text-lg mb-3 sm:mb-4 font-tech ${
                   darkMode ? 'text-neon-green' : 'text-green-600'
                 }`}>
                   {member.role}
                 </p>
-                <p className={`text-base mb-6 leading-relaxed ${
+                <p className={`text-sm sm:text-base mb-4 sm:mb-6 leading-relaxed ${
                   darkMode ? 'text-gray-400' : 'text-gray-600'
                 }`}>
                   {member.bio}
@@ -1519,8 +1245,8 @@ const CyberApp = () => {
                   {member.skills.map(skill => (
                     <motion.span 
                       key={skill}
-                      whileHover={{ scale: 1.1 }}
-                      className={`px-4 py-2 rounded-full text-sm font-tech ${
+                      whileHover={isMobile ? {} : { scale: 1.05 }}
+                      className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-tech ${
                         darkMode 
                           ? 'bg-neon-blue/10 text-neon-blue border border-neon-blue/30' 
                           : 'bg-blue-100 text-blue-600 border border-blue-200'
@@ -1537,44 +1263,44 @@ const CyberApp = () => {
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className={`py-32 relative z-20 ${
-        darkMode ? 'bg-black/30' : 'bg-gray-100'
+      <section id="contact" className={`py-16 sm:py-24 md:py-32 relative z-20 ${
+        darkMode ? 'bg-black/20' : 'bg-gray-100'
       }`}>
-        <div className="cyber-container mx-auto px-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 100 }}
+            initial={{ opacity: 0, y: 60 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            className="text-center mb-20"
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="text-center mb-12 sm:mb-16 md:mb-20"
           >
-            <h2 className={`cyber-text text-6xl lg:text-7xl font-bold mb-8 ${
+            <h2 className={`cyber-text text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-6 sm:mb-8 ${
               darkMode ? '' : 'text-gray-900'
             }`}>
               HUBUNGI <span className={darkMode ? 'text-neon-pink' : 'text-purple-600'}>KAMI</span>
             </h2>
             <motion.div 
-              className={`w-32 h-2 mx-auto mb-8 ${
+              className={`w-24 h-1.5 sm:h-2 mx-auto mb-6 sm:mb-8 ${
                 darkMode ? 'bg-gradient-to-r from-neon-pink to-neon-cyan' : 'bg-gradient-to-r from-pink-500 to-cyan-500'
               }`}
               initial={{ width: 0 }}
-              whileInView={{ width: 128 }}
+              whileInView={{ width: "6rem" }}
               viewport={{ once: true }}
-              transition={{ delay: 0.5, duration: 1 }}
+              transition={{ delay: 0.3, duration: 0.8 }}
             />
-            <p className={`text-2xl font-exo ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+            <p className={`text-base sm:text-lg md:text-xl font-exo px-4 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
               Siap untuk memulai perjalanan gaming Anda?
             </p>
           </motion.div>
 
-          <div className="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 max-w-6xl mx-auto">
             <motion.div
-              initial={{ opacity: 0, x: -50 }}
+              initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="space-y-6 font-exo"
+              className="space-y-4 sm:space-y-6 font-exo"
             >
-              <h3 className={`text-3xl font-bold mb-8 font-rajdhani ${
+              <h3 className={`text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 font-rajdhani ${
                 darkMode ? 'text-neon-cyan' : 'text-blue-600'
               }`}>
                 Mari Berkolaborasi
@@ -1588,12 +1314,12 @@ const CyberApp = () => {
               ].map((item, index) => (
                 <motion.div
                   key={item.label}
-                  initial={{ opacity: 0, x: -30 }}
+                  initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
-                  whileHover={{ scale: 1.02, x: 10 }}
-                  className="flex items-center gap-6 p-6 rounded-2xl border transition-all duration-300 cursor-pointer group"
+                  whileHover={isMobile ? {} : { scale: 1.02, x: 5 }}
+                  className="flex items-center gap-4 p-4 sm:p-6 rounded-xl border transition-all duration-200 cursor-pointer group"
                   style={{
                     background: darkMode 
                       ? 'linear-gradient(135deg, rgba(0, 245, 255, 0.05), rgba(255, 0, 128, 0.05))' 
@@ -1603,16 +1329,16 @@ const CyberApp = () => {
                       : '1px solid rgba(59, 130, 246, 0.2)'
                   }}
                 >
-                  <div className="text-2xl">
+                  <div className="text-xl sm:text-2xl">
                     {item.icon}
                   </div>
                   <div>
-                    <div className={`font-semibold text-lg font-rajdhani ${
+                    <div className={`font-semibold text-base sm:text-lg font-rajdhani ${
                       darkMode ? 'text-neon-cyan' : 'text-blue-600'
                     }`}>
                       {item.label}
                     </div>
-                    <div className={`text-lg ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <div className={`text-sm sm:text-base ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
                       {item.value}
                     </div>
                   </div>
@@ -1621,29 +1347,29 @@ const CyberApp = () => {
             </motion.div>
 
             <motion.form
-              initial={{ opacity: 0, x: 50 }}
+              initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               onSubmit={handleSubmit}
-              className={`p-8 rounded-3xl border-2 backdrop-blur-sm space-y-6 font-exo ${
+              className={`p-6 sm:p-8 rounded-xl sm:rounded-2xl lg:rounded-3xl border-2 backdrop-blur-sm space-y-4 sm:space-y-6 font-exo ${
                 darkMode 
                   ? 'bg-black/30 border-neon-blue/30' 
                   : 'bg-white/50 border-blue-200'
               }`}
             >
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <div>
-                  <label className={`block text-lg font-medium mb-3 font-rajdhani ${
+                  <label className={`block text-base sm:text-lg font-medium mb-2 sm:mb-3 font-rajdhani ${
                     darkMode ? 'text-neon-cyan' : 'text-blue-600'
                   }`}>
                     Nama Lengkap
                   </label>
                   <motion.input
-                    whileFocus={{ scale: 1.02 }}
+                    whileFocus={isMobile ? {} : { scale: 1.01 }}
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className={`w-full px-4 py-4 rounded-xl border-2 transition-all duration-300 focus:outline-none focus:ring-4 font-exo ${
+                    className={`w-full px-3 sm:px-4 py-3 sm:py-4 rounded-lg sm:rounded-xl border-2 transition-all duration-200 focus:outline-none focus:ring-2 font-exo ${
                       darkMode
                         ? 'bg-gray-800 border-neon-blue/50 text-white focus:ring-neon-pink focus:border-neon-pink'
                         : 'bg-white border-blue-300 text-gray-900 focus:ring-purple-500 focus:border-purple-500'
@@ -1652,17 +1378,17 @@ const CyberApp = () => {
                   />
                 </div>
                 <div>
-                  <label className={`block text-lg font-medium mb-3 font-rajdhani ${
+                  <label className={`block text-base sm:text-lg font-medium mb-2 sm:mb-3 font-rajdhani ${
                     darkMode ? 'text-neon-cyan' : 'text-blue-600'
                   }`}>
                     Email
                   </label>
                   <motion.input
-                    whileFocus={{ scale: 1.02 }}
+                    whileFocus={isMobile ? {} : { scale: 1.01 }}
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className={`w-full px-4 py-4 rounded-xl border-2 transition-all duration-300 focus:outline-none focus:ring-4 font-exo ${
+                    className={`w-full px-3 sm:px-4 py-3 sm:py-4 rounded-lg sm:rounded-xl border-2 transition-all duration-200 focus:outline-none focus:ring-2 font-exo ${
                       darkMode
                         ? 'bg-gray-800 border-neon-blue/50 text-white focus:ring-neon-pink focus:border-neon-pink'
                         : 'bg-white border-blue-300 text-gray-900 focus:ring-purple-500 focus:border-purple-500'
@@ -1673,17 +1399,17 @@ const CyberApp = () => {
               </div>
               
               <div>
-                <label className={`block text-lg font-medium mb-3 font-rajdhani ${
+                <label className={`block text-base sm:text-lg font-medium mb-2 sm:mb-3 font-rajdhani ${
                   darkMode ? 'text-neon-cyan' : 'text-blue-600'
                 }`}>
                   Pesan
                 </label>
                 <motion.textarea
-                  whileFocus={{ scale: 1.02 }}
+                  whileFocus={isMobile ? {} : { scale: 1.01 }}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  rows={6}
-                  className={`w-full px-4 py-4 rounded-xl border-2 transition-all duration-300 focus:outline-none focus:ring-4 resize-none font-exo ${
+                  rows={4}
+                  className={`w-full px-3 sm:px-4 py-3 sm:py-4 rounded-lg sm:rounded-xl border-2 transition-all duration-200 focus:outline-none focus:ring-2 resize-none font-exo ${
                     darkMode
                       ? 'bg-gray-800 border-neon-blue/50 text-white focus:ring-neon-pink focus:border-neon-pink'
                       : 'bg-white border-blue-300 text-gray-900 focus:ring-purple-500 focus:border-purple-500'
@@ -1695,25 +1421,25 @@ const CyberApp = () => {
               <motion.button
                 type="submit"
                 disabled={isSubmitting}
-                whileHover={{ scale: 1.02 }}
+                whileHover={isMobile ? {} : { scale: 1.01 }}
                 whileTap={{ scale: 0.98 }}
-                className={`w-full py-5 rounded-xl font-bold text-xl flex items-center justify-center gap-3 transition-all relative overflow-hidden font-rajdhani ${
+                className={`w-full py-3 sm:py-4 rounded-lg sm:rounded-xl font-bold text-base sm:text-lg flex items-center justify-center gap-2 sm:gap-3 transition-all relative overflow-hidden font-rajdhani ${
                   isSubmitting
                     ? 'opacity-50 cursor-not-allowed'
                     : darkMode
-                      ? 'bg-gradient-to-r from-neon-blue to-neon-pink text-black hover:shadow-2xl hover:shadow-neon-pink/40'
-                      : 'bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:shadow-2xl hover:shadow-purple-500/40'
+                      ? 'bg-gradient-to-r from-neon-blue to-neon-pink text-black hover:shadow-lg hover:shadow-neon-pink/30'
+                      : 'bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:shadow-lg hover:shadow-purple-500/30'
                 }`}
               >
                 {isSubmitting ? (
                   <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                    className="w-6 h-6 border-2 border-white border-t-transparent rounded-full"
+                    className="w-5 h-5 sm:w-6 sm:h-6 border-2 border-white border-t-transparent rounded-full"
                   />
                 ) : (
                   <>
-                    <Send size={24} />
+                    <Send size={isMobile ? 18 : 24} />
                     Kirim Pesan
                   </>
                 )}
@@ -1724,59 +1450,60 @@ const CyberApp = () => {
       </section>
 
       {/* Footer */}
-      <footer className={`py-16 border-t font-exo relative z-20 ${
+      <footer className={`py-8 sm:py-12 md:py-16 border-t font-exo relative z-20 ${
         darkMode ? 'border-neon-blue/30 bg-gray-900' : 'border-blue-200 bg-white'
       }`}>
-        <div className="cyber-container mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 sm:gap-8">
             <div className="md:col-span-2">
               <motion.div
-                whileHover={{ scale: 1.05 }}
-                className="flex items-center gap-4 mb-6"
+                whileHover={{ scale: 1.02 }}
+                className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6"
               >
-                <Logo darkMode={darkMode} className="h-16 w-auto" />
-                <div className={`text-3xl font-bold cyber-text ${
+                <Logo darkMode={darkMode} className="h-12 sm:h-16 w-auto" />
+                <div className={`text-xl sm:text-2xl md:text-3xl font-bold cyber-text ${
                   darkMode ? 'text-neon-green' : 'text-green-600'
                 }`}>
                   WOO<span className={darkMode ? 'text-neon-blue' : 'text-blue-600'}>HO</span> LIVE
                 </div>
               </motion.div>
-              <p className={`text-lg mb-8 max-w-md leading-relaxed ${
+              <p className={`text-sm sm:text-base mb-4 sm:mb-6 max-w-md leading-relaxed ${
                 darkMode ? 'text-gray-400' : 'text-gray-600'
               }`}>
                 Platform live streaming gaming terdepan di Indonesia. 
                 Menghubungkan talenta gaming terbaik dengan komunitas penggemar game.
               </p>
-              <div className="flex gap-4">
-                {['🐦', '📘', '📷', '🎵'].map((icon, index) => (
+              <div className="flex gap-2 sm:gap-4">
+                {socialLinks.map((social, index) => (
                   <motion.button
-                    key={icon}
-                    whileHover={{ y: -5, scale: 1.2 }}
+                    key={social.label}
+                    whileHover={{ y: -3, scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
-                    className={`p-4 rounded-xl border-2 transition-all duration-300 ${
+                    className={`p-2 sm:p-3 rounded-lg border-2 transition-all duration-200 ${
                       darkMode
-                        ? 'border-neon-blue/30 text-neon-blue hover:bg-neon-blue/20 hover:border-neon-pink'
-                        : 'border-blue-300 text-blue-600 hover:bg-blue-100 hover:border-purple-300'
+                        ? 'border-neon-blue/30 text-neon-blue hover:bg-neon-blue/20'
+                        : 'border-blue-300 text-blue-600 hover:bg-blue-100'
                     }`}
+                    aria-label={social.label}
                   >
-                    <span className="text-xl">{icon}</span>
+                    {social.icon}
                   </motion.button>
                 ))}
               </div>
             </div>
 
             <div>
-              <h4 className={`text-xl font-bold mb-6 font-rajdhani ${
+              <h4 className={`text-lg sm:text-xl font-bold mb-4 sm:mb-6 font-rajdhani ${
                 darkMode ? 'text-neon-cyan' : 'text-blue-600'
               }`}>
                 Quick Links
               </h4>
-              <div className="space-y-4">
+              <div className="space-y-2 sm:space-y-3">
                 {['Tentang Kami', 'Karir', 'Tim', 'Blog', 'Kontak'].map((link) => (
                   <motion.button
                     key={link}
-                    whileHover={{ x: 5 }}
-                    className={`block text-left text-lg transition-colors duration-300 font-rajdhani ${
+                    whileHover={{ x: 3 }}
+                    className={`block text-left text-sm sm:text-base transition-colors duration-200 font-rajdhani ${
                       darkMode 
                         ? 'text-gray-400 hover:text-neon-pink' 
                         : 'text-gray-600 hover:text-purple-600'
@@ -1789,17 +1516,17 @@ const CyberApp = () => {
             </div>
 
             <div>
-              <h4 className={`text-xl font-bold mb-6 font-rajdhani ${
+              <h4 className={`text-lg sm:text-xl font-bold mb-4 sm:mb-6 font-rajdhani ${
                 darkMode ? 'text-neon-cyan' : 'text-blue-600'
               }`}>
                 Support
               </h4>
-              <div className="space-y-4">
+              <div className="space-y-2 sm:space-y-3">
                 {['Bantuan', 'FAQ', 'Privacy Policy', 'Terms of Service', 'Community'].map((link) => (
                   <motion.button
                     key={link}
-                    whileHover={{ x: 5 }}
-                    className={`block text-left text-lg transition-colors duration-300 font-rajdhani ${
+                    whileHover={{ x: 3 }}
+                    className={`block text-left text-sm sm:text-base transition-colors duration-200 font-rajdhani ${
                       darkMode 
                         ? 'text-gray-400 hover:text-neon-green' 
                         : 'text-gray-600 hover:text-green-600'
@@ -1812,10 +1539,10 @@ const CyberApp = () => {
             </div>
           </div>
 
-          <div className={`border-t mt-12 pt-8 text-center font-tech ${
+          <div className={`border-t mt-6 sm:mt-8 md:mt-12 pt-6 sm:pt-8 text-center font-tech ${
             darkMode ? 'border-neon-blue/30' : 'border-blue-200'
           }`}>
-            <p className={`text-lg ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-xs sm:text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
               © 2024 Wooho Live ID. All rights reserved. Made with ❤️ for the gaming community.
             </p>
           </div>
