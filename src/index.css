@@ -1,0 +1,453 @@
+@import "tailwindcss";
+
+/* Cyberpunk Theme Styles */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background-color: #0a0a16;
+  color: #fff;
+}
+
+/* Cyber Navbar */
+.cyber-nav {
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #00f7ff;
+  box-shadow: 0 0 15px rgba(0, 247, 255, 0.5);
+  font-family: 'Orbitron', sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+
+.cyber-container {
+  position: relative;
+  z-index: 2;
+}
+
+/* Cyber Grid Overlay */
+.cyber-grid-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(rgba(0, 247, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 247, 255, 0.07) 1px, transparent 1px);
+  background-size: 20px 20px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Neon Colors */
+.text-neon-blue {
+  color: #00f7ff;
+  text-shadow: 0 0 5px #00f7ff, 0 0 10px #00f7ff;
+}
+
+.text-neon-pink {
+  color: #ff00ff;
+  text-shadow: 0 0 5px #ff00ff, 0 0 10px #ff00ff;
+}
+
+.bg-neon-blue {
+  background-color: #00f7ff;
+}
+
+.bg-neon-pink {
+  background-color: #ff00ff;
+}
+
+.border-neon-blue {
+  border-color: #00f7ff;
+}
+
+/* Cyber Logo */
+.cyber-logo-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.cyber-logo {
+  filter: drop-shadow(0 0 5px #00f7ff) drop-shadow(0 0 10px #00f7ff);
+  position: relative;
+  z-index: 2;
+}
+
+.cyber-logo-glitch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48cGF0aCBmaWxsPSIjZmYwMGZmIiBkPSJNMzIgMTZjLTguODM2IDAtMTYgNy4xNjQtMTYgMTZzNy4xNjQgMTYgMTYgMTYgMTYtNy4xNjQgMTYtMTYtNy4xNjQtMTYtMTYtMTZ6IiBvcGFjaXR5PSIwLjMiLz48L3N2Zz4=') center/cover no-repeat;
+  opacity: 0;
+  z-index: 1;
+  animation: glitch-effect 5s infinite;
+}
+
+/* Cyber Nav Links */
+.cyber-nav-link {
+  position: relative;
+  padding: 8px 0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+.cyber-nav-link::before {
+  content: ">";
+  margin-right: 8px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.cyber-nav-link:hover::before {
+  opacity: 1;
+}
+
+.cyber-nav-link::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 1px;
+  bottom: 0;
+  left: 0;
+  background-color: #00f7ff;
+  box-shadow: 0 0 5px #00f7ff, 0 0 10px #00f7ff;
+  transition: width 0.3s ease;
+}
+
+.cyber-nav-link:hover::after {
+  width: 100%;
+}
+
+/* Cyber Dropdown */
+.cyber-dropdown-menu {
+  border: 1px solid #00f7ff;
+  box-shadow: 0 0 15px rgba(0, 247, 255, 0.7);
+  backdrop-filter: blur(10px);
+}
+
+.cyber-dropdown-btn {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+/* Cyber CTA Button */
+.cyber-cta-btn {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 700;
+  font-family: 'Orbitron', sans-serif;
+  transition: all 0.3s ease;
+  transform: skew(-15deg);
+}
+
+.cyber-cta-btn:hover {
+  transform: skew(-15deg) translateY(-2px);
+}
+
+.cyber-btn-text {
+  display: inline-block;
+  transform: skew(15deg);
+}
+
+.cyber-btn-glitch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #ff00ff;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  mix-blend-mode: overlay;
+}
+
+.cyber-cta-btn:hover .cyber-btn-glitch {
+  opacity: 0.3;
+  animation: glitch-effect 0.3s infinite;
+}
+
+.cyber-btn-dots {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  bottom: -5px;
+  background-image: radial-gradient(#00f7ff 2px, transparent 2px);
+  background-size: 10px 10px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.cyber-cta-btn:hover .cyber-btn-dots {
+  opacity: 0.3;
+}
+
+/* Cyber Mobile Menu */
+.cyber-mobile-menu {
+  backdrop-filter: blur(10px);
+  border: 1px solid #00f7ff;
+  box-shadow: 0 0 15px rgba(0, 247, 255, 0.7);
+}
+
+.cyber-menu-btn {
+  border: 1px solid #00f7ff;
+  box-shadow: 0 0 5px rgba(0, 247, 255, 0.5);
+}
+
+/* Shadows */
+.shadow-cyber {
+  box-shadow: 0 0 20px rgba(0, 247, 255, 0.6);
+}
+
+.shadow-cyber-dropdown {
+  box-shadow: 0 0 25px rgba(0, 247, 255, 0.8);
+}
+
+.shadow-cyber-btn {
+  box-shadow: 0 0 15px rgba(0, 247, 255, 0.7);
+}
+
+/* Glitch Effect */
+@keyframes glitch-effect {
+  0% {
+    transform: translate(0);
+  }
+  20% {
+    transform: translate(-2px, 2px);
+  }
+  40% {
+    transform: translate(-2px, -2px);
+  }
+  60% {
+    transform: translate(2px, 2px);
+  }
+  80% {
+    transform: translate(2px, -2px);
+  }
+  100% {
+    transform: translate(0);
+  }
+}
+
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .cyber-nav {
+    backdrop-filter: blur(5px);
+  }
+  
+  .cyber-mobile-menu {
+    border-width: 1px;
+  }
+  
+  .cyber-nav-link::before {
+    content: "#";
+  }
+}
+
+/* Tambahan style untuk tombol WhatsApp */
+.bg-neon-green {
+  background-color: #25D366;
+}
+
+.text-neon-green {
+  color: #25D366;
+  text-shadow: 0 0 5px #25D366, 0 0 10px #25D366;
+}
+
+.cyber-cta-btn-wa {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 700;
+  font-family: 'Orbitron', sans-serif;
+  transition: all 0.3s ease;
+  transform: skew(-15deg);
+}
+
+.cyber-cta-btn-wa:hover {
+  transform: skew(-15deg) translateY(-2px);
+  box-shadow: 0 0 20px rgba(37, 211, 102, 0.8);
+}
+
+.cyber-cta-btn-wa .cyber-btn-text {
+  display: inline-block;
+  transform: skew(15deg);
+}
+
+.cyber-cta-btn-wa .cyber-btn-glitch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #ff00ff;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  mix-blend-mode: overlay;
+}
+
+.cyber-cta-btn-wa:hover .cyber-btn-glitch {
+  opacity: 0.3;
+  animation: glitch-effect 0.3s infinite;
+}
+
+.cyber-cta-btn-wa .cyber-btn-dots {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  bottom: -5px;
+  background-image: radial-gradient(#25D366 2px, transparent 2px);
+  background-size: 10px 10px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.cyber-cta-btn-wa:hover .cyber-btn-dots {
+  opacity: 0.3;
+}
+
+/* Efek hover untuk semua tombol */
+.cyber-cta-btn:hover, .cyber-cta-btn-wa:hover {
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 15px rgba(0, 247, 255, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(0, 247, 255, 0.9), 0 0 30px rgba(0, 247, 255, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 15px rgba(0, 247, 255, 0.7);
+  }
+}
+
+/* Responsive adjustments untuk tombol */
+@media (max-width: 640px) {
+  .cyber-cta-btn, .cyber-cta-btn-wa {
+    transform: skew(0);
+  }
+  
+  .cyber-cta-btn .cyber-btn-text, .cyber-cta-btn-wa .cyber-btn-text {
+    transform: skew(0);
+  }
+  
+  .cyber-cta-btn:hover, .cyber-cta-btn-wa:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Cyberpunk Effects */
+.cyber-text {
+  text-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
+}
+
+.cyber-glitch {
+  position: relative;
+  animation: glitch 2s infinite;
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+
+.cyber-badge {
+  position: relative;
+  overflow: hidden;
+}
+
+.cyber-badge::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  animation: shine 3s infinite;
+}
+
+@keyframes shine {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+.cyber-button {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.cyber-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  transition: left 0.5s;
+}
+
+.cyber-button:hover::before {
+  left: 100%;
+}
+
+.cyber-grid-pattern {
+  background-image: 
+    linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+.cyber-scanline {
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(0, 255, 255, 0.8), 
+    transparent
+  );
+  animation: scan 2s linear infinite;
+}
+
+@keyframes scan {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-spin-slow {
+  animation: spin 3s linear infinite;
+}
+
+.cyber-card {
+  backdrop-filter: blur(10px);
+}
+
+.cyber-button-glow {
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+  animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.5); }
+  50% { box-shadow: 0 0 30px rgba(0, 255, 255, 0.8), 0 0 40px rgba(0, 255, 255, 0.6); }
+}
